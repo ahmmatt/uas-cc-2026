@@ -1,60 +1,21 @@
-# Final Project Praktikum Komputasi Awan (1 Repo, Multi-Branch)
+# Paket B — Portal Dokumen Perkantoran (Enterprise WFH Hub)
 
-Repository ini berisi platform aplikasi web berbasis **Laravel 12 + Vite 6 + Tailwind CSS v4** lengkap dengan `Dockerfile` dan `docker-compose.yml` untuk 4 variasi paket tema **Final Project Praktikum Komputasi Awan (Konsep Time-Boxed Relay / Estafet)**.
+Portal informasi internal kantor berbasis **Laravel 12 + Vite 6 + Tailwind CSS v4** yang terintegrasi dengan **Nextcloud** untuk kolaborasi dokumen lintas divisi (**HR** & **Keuangan**) melalui jaringan privat **SDN Tailscale**.
 
-Setiap tema dipisahkan ke dalam **branch** berbeda dalam satu repository yang sama.
+## Menjalankan dengan Docker Compose
 
-## Daftar Branch & Tema Paket
+1. Salin file environment dan sesuaikan `NEXTCLOUD_URL` serta `NEXTCLOUD_TRUSTED_DOMAINS` dengan IP Statis LAN dan IP Tailscale server:
+   ```bash
+   cp .env.example .env
+   ```
+2. Build dan jalankan layanan (Portal Kantor + Nextcloud):
+   ```bash
+   docker compose up -d --build
+   ```
+3. Buka Nextcloud di `http://<IP-TAILSCALE>:8080`, inisialisasi akun Admin, buat grup `HR` dan `Keuangan` beserta staf masing-masing, atur kuota 1 GB, dan bagikan folder `SOP HR` (Read-Only untuk Keuangan).
+4. Buka Portal Kantor di `http://<IP-TAILSCALE>:8000` dari perangkat klien WFH via Tailscale.
 
-| Branch | Paket | Tema Proyek | Fokus Infrastruktur Cloud |
-| :--- | :--- | :--- | :--- |
-| `main` | — | Dokumentasi & Template Handover | Panduan repository & format `Kelompok[X]_Handover.md` |
-| `paket-a-klinik` | **Paket A** | Pelayanan Kesehatan (Klinik Sehat Terpadu) | Linux IP Statis (Netplan), Cloud Object Storage (RustFS/S3 `berkas-medis`), SDN Tailscale |
-| `paket-b-dokumen-kantor` | **Paket B** | Dokumen Perkantoran (Enterprise WFH Hub) | Linux IP Statis (Netplan), Nextcloud (`HR` & `Keuangan`), SDN Tailscale |
-| `paket-c-pos-kasir` | **Paket C** | POS Kasir Retail High-Availability | Docker Swarm (3–5 replica), Cloud Object Storage (RustFS/S3 `pos-arsip`), Stress Test |
-| `paket-d-lms` | **Paket D** | LMS Sederhana & Gudang Materi Kuliah | Docker Swarm (1–5 replica), Nextcloud (`Materi_Kuliah` & `Pengumpulan_Tugas`), Stress Test |
-
----
-
-## Cara Clone Branch Sesuai Paket
-
-Mahasiswa cukup melakukan clone pada branch sesuai paket yang diterima:
-
-```bash
-# Paket A — Pelayanan Kesehatan
-git clone -b paket-a-klinik <URL-REPO-GITHUB>
-
-# Paket B — Dokumen Perkantoran
-git clone -b paket-b-dokumen-kantor <URL-REPO-GITHUB>
-
-# Paket C — POS Kasir
-git clone -b paket-c-pos-kasir <URL-REPO-GITHUB>
-
-# Paket D — LMS Sederhana
-git clone -b paket-d-lms <URL-REPO-GITHUB>
-```
-
----
-
-## Cara Push Semua Branch ke GitHub (Untuk Asisten)
-
-Setelah membuat repository kosong di GitHub, hubungkan remote dan push seluruh branch sekaligus:
-
-```bash
-git remote add origin https://github.com/<username>/<nama-repo>.git
-git push -u origin --all
-```
-
----
-
-## Format Handover Estafet
-
-Salin file `Kelompok[X]_Handover.md` sesuai nomor kelompok (misal `Kelompok1_Handover.md`) dan perbarui setiap akhir sesi (Sesi 1, Sesi 2, Sesi 3) tanpa komunikasi lisan.
-
-## Catatan untuk Asisten (Opsional: Mode Bug Konfigurasi)
-
-Semua branch saat ini disiapkan dalam kondisi **siap jalan bersih** (termasuk `Dockerfile`, `docker-compose.yml`, dan `.env.example` yang valid). Jika asisten ingin mengaktifkan skenario *bug konfigurasi disengaja* sebelum ujian dimulai, asisten dapat memodifikasi nilai berikut di `.env.example` pada masing-masing branch:
-- **Paket A**: Ubah `AWS_BUCKET=berkas-medis` menjadi `berkas-pasien-salah` atau `AWS_ENDPOINT` ke port yang salah.
-- **Paket B**: Ubah `NEXTCLOUD_URL` ke `http://localhost:9999`.
-- **Paket C**: Ubah `AWS_BUCKET=pos-arsip` menjadi `pos-struk-lama` atau `APP_PORT` tidak cocok.
-- **Paket D**: Ubah `NEXTCLOUD_MATERI_URL` / `NEXTCLOUD_TUGAS_URL` ke URL placeholder yang salah.
+## Endpoint Penting
+- `GET /` — Portal Informasi Internal & Direktori Divisi
+- `GET /api/health` — Cek status portal & konfigurasi Nextcloud
+- `GET /up` — Laravel healthcheck untuk Docker
